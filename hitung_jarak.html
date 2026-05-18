@@ -2,591 +2,474 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
-    <title>GPS Distance Tracker - Hitung Jarak Tempuh</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Step Counter + GPS Distance Tracker</title>
     <style>
-        * {
-            box-sizing: border-box;
-            user-select: none; /* mencegah highlight teks berlebihan di mobile */
-        }
-
+        * { box-sizing: border-box; }
         body {
-            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
-            background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+            font-family: system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
             min-height: 100vh;
+            margin: 0;
+            padding: 20px;
             display: flex;
             justify-content: center;
             align-items: center;
-            margin: 0;
-            padding: 20px;
         }
-
         .card {
             max-width: 550px;
             width: 100%;
-            background: rgba(255,255,255,0.1);
-            backdrop-filter: blur(12px);
-            border-radius: 56px;
-            box-shadow: 0 25px 45px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.15);
-            padding: 24px 20px 32px;
-            transition: all 0.2s ease;
-        }
-
-        h1 {
-            font-size: 1.7rem;
-            font-weight: 600;
-            text-align: center;
-            margin: 0 0 8px 0;
-            color: white;
-            letter-spacing: -0.3px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        h1 span {
-            font-size: 1.9rem;
-        }
-
-        .sub {
-            text-align: center;
-            color: #cbd5e6;
-            font-size: 0.85rem;
-            margin-bottom: 28px;
-            border-bottom: 1px dashed rgba(255,255,255,0.2);
-            display: inline-block;
-            width: auto;
-            margin-left: auto;
-            margin-right: auto;
-            padding-bottom: 6px;
-        }
-
-        .distance-panel {
-            background: #0b1219cc;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(16px);
             border-radius: 48px;
-            padding: 20px 16px;
-            margin: 15px 0 20px 0;
+            padding: 24px 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        h1 { color: white; text-align: center; font-size: 1.5rem; margin-bottom: 8px; }
+        .sub { text-align: center; color: #aad0ff; font-size: 0.75rem; margin-bottom: 20px; }
+        .distance-panel {
+            background: #00000066;
+            border-radius: 40px;
+            padding: 20px;
             text-align: center;
-            backdrop-filter: blur(4px);
-            box-shadow: inset 0 1px 3px rgba(0,0,0,0.3), 0 8px 20px rgba(0,0,0,0.2);
-        }
-
-        .distance-value {
-            font-size: 3.2rem;
-            font-weight: 800;
-            font-family: 'SF Mono', 'Fira Code', monospace;
-            color: #f2c94c;
-            text-shadow: 0 2px 5px #00000030;
-            letter-spacing: 2px;
-        }
-
-        .distance-label {
-            font-size: 1rem;
-            font-weight: 500;
-            color: #b9d0f0;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-top: 8px;
-        }
-
-        .info-grid {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            margin: 20px 0 24px;
-            flex-wrap: wrap;
-        }
-
-        .info-card {
-            background: #00000055;
-            flex: 1;
-            border-radius: 32px;
-            padding: 12px 6px;
-            text-align: center;
-            backdrop-filter: blur(4px);
-        }
-
-        .info-label {
-            font-size: 0.7rem;
-            color: #9aaec9;
-            letter-spacing: 0.5px;
-        }
-
-        .info-data {
-            font-size: 1rem;
-            font-weight: 600;
-            color: white;
-            margin-top: 6px;
-            word-break: break-word;
-        }
-
-        .button-group {
-            display: flex;
-            gap: 16px;
-            margin-top: 10px;
             margin-bottom: 20px;
         }
-
-        button {
-            flex: 1;
-            border: none;
-            background: #2c3e44;
-            padding: 16px 12px;
-            border-radius: 60px;
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: white;
+        .distance-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #ffd966;
+            font-family: monospace;
+        }
+        .mode-tab {
             display: flex;
-            align-items: center;
-            justify-content: center;
             gap: 10px;
+            margin: 15px 0;
+        }
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 60px;
+            border: none;
+            font-weight: bold;
+            background: #2c3e50;
+            color: white;
             cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 5px 0 #0f1a1f;
-            transform: translateY(-2px);
+            transition: 0.2s;
         }
-
-        button:active {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0 #0f1a1f;
+        .mode-active {
+            background: #e67e22;
+            box-shadow: 0 0 10px rgba(230,126,34,0.5);
         }
-
-        .btn-start {
+        .step-panel {
+            background: #1e2a36cc;
+            border-radius: 32px;
+            padding: 12px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        .step-count {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #6ee7b7;
+        }
+        button {
             background: #1f6d49;
-            box-shadow: 0 5px 0 #0a3824;
+            border: none;
+            padding: 14px;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            margin: 5px 0;
+            cursor: pointer;
+            width: 100%;
         }
-
-        .btn-stop {
-            background: #b4442c;
-            box-shadow: 0 5px 0 #632818;
+        .btn-stop { background: #b4442c; }
+        .btn-reset { background: #3a546d; }
+        .info-text {
+            background: #00000055;
+            border-radius: 28px;
+            padding: 12px;
+            font-size: 0.75rem;
+            color: #bbd4ff;
+            margin-top: 15px;
         }
-
-        .btn-reset {
-            background: #2c3e66;
-            box-shadow: 0 5px 0 #142134;
-        }
-
-        button:disabled {
-            opacity: 0.5;
-            transform: translateY(0px);
-            cursor: not-allowed;
-            filter: grayscale(0.1);
-            box-shadow: 0 2px 0 #0f1a1f;
-        }
-
-        .status-area {
-            background: #0b111fd9;
-            border-radius: 40px;
-            padding: 12px 18px;
-            margin-top: 20px;
-            font-size: 0.85rem;
-            text-align: center;
-            color: #e2e8ff;
-            font-weight: 500;
-        }
-
-        .error-text {
-            color: #ffae70;
-        }
-
-        .accuracy {
+        .accuracy-badge {
             font-size: 0.7rem;
-            color: #b9fbc0;
+            color: #ffaa66;
         }
-
-        footer {
-            font-size: 0.7rem;
-            text-align: center;
-            color: #6c86a3;
-            margin-top: 20px;
-        }
-
-        @media (max-width: 480px) {
-            .distance-value { font-size: 2.5rem; }
-            button { padding: 12px 8px; font-size: 1rem; }
-            .info-data { font-size: 0.85rem; }
+        @media (max-width: 500px) {
+            .distance-value { font-size: 2.2rem; }
         }
     </style>
 </head>
 <body>
 <div class="card">
-    <h1>
-        <span>📍</span> ODO Meter GPS
-    </h1>
-    <div style="text-align: center;">
-        <div class="sub">Tekan MULAI → rekam titik awal · Tekan STOP → titik akhir</div>
+    <h1>📏 Distance Tracker</h1>
+    <div class="sub">Pilih mode: <strong>Langkah Kaki</strong> untuk di dalam ruangan • <strong>GPS</strong> untuk luar ruangan</div>
+    
+    <div class="mode-tab">
+        <button id="modeStep" class="mode-btn mode-active">🚶 MODE LANGKAH (Dalam Ruang)</button>
+        <button id="modeGPS" class="mode-btn">🛰️ MODE GPS (Luar Ruang)</button>
     </div>
 
     <div class="distance-panel">
         <div class="distance-value" id="jarakDisplay">0.00</div>
-        <div class="distance-label">Jarak Tempuh (meter)</div>
-        <div class="distance-label" style="font-size:0.75rem; margin-top:4px;">≈ <span id="jarakKm">0.00</span> km</div>
+        <div style="color:#ccc;">meter</div>
+        <div id="modeStatus" class="accuracy-badge" style="margin-top:8px;">🔵 Mode: Hitung Langkah</div>
     </div>
 
-    <div class="info-grid">
-        <div class="info-card">
-            <div class="info-label">📍 TITIK AWAL</div>
-            <div class="info-data" id="titikAwalInfo">—</div>
-        </div>
-        <div class="info-card">
-            <div class="info-label">🏁 TITIK AKHIR</div>
-            <div class="info-data" id="titikAkhirInfo">—</div>
-        </div>
-        <div class="info-card">
-            <div class="info-label">🎯 AKURASI (m)</div>
-            <div class="info-data" id="akurasiInfo">—</div>
+    <!-- Panel khusus step counter -->
+    <div id="stepPanel" class="step-panel">
+        <div style="font-size:0.8rem;">🚶 LANGKAH TERDETEKSI</div>
+        <div class="step-count" id="stepCount">0</div>
+        <div style="font-size:0.7rem;">× panjang langkah (default 0.75m) = <span id="stepDistance">0</span> m</div>
+        <div style="margin-top:8px;">
+            <label style="font-size:0.7rem;">Panjang langkah (cm): </label>
+            <input type="number" id="stepLengthCm" value="75" step="5" style="width:80px; background:#2c3e50; color:white; border:1px solid #e67e22; border-radius:20px; padding:6px; text-align:center;">
         </div>
     </div>
 
-    <div class="button-group">
-        <button id="btnMulai" class="btn-start">▶ MULAI (Rekam Awal)</button>
-        <button id="btnStop" class="btn-stop">⏹ STOP (Titik Akhir)</button>
-    </div>
-    <div class="button-group">
-        <button id="btnReset" class="btn-reset">⟳ RESET SEMUA</button>
+    <!-- Panel GPS info -->
+    <div id="gpsPanel" style="display:none;" class="info-text">
+        📡 Akurasi GPS: <span id="gpsAccuracy">—</span> meter<br>
+        📍 Titik awal: <span id="gpsStartInfo">—</span><br>
+        🏁 Titik akhir: <span id="gpsEndInfo">—</span>
     </div>
 
-    <div class="status-area" id="statusMessage">
-        ⚡ Siap digunakan. Tekan "MULAI" untuk mengakses lokasi HP.
+    <button id="btnMulai">▶ MULAI (Rekam Awal)</button>
+    <button id="btnStop" class="btn-stop">⏹ STOP (Hitung Jarak)</button>
+    <button id="btnReset" class="btn-reset">⟳ RESET</button>
+
+    <div class="info-text" id="statusMsg">
+        💡 Mode langkah = hitung jarak dari gerakan HP (accelerometer). Cocok untuk dalam ruangan!
     </div>
-    <footer>
-        * Pastikan GPS HP aktif & izinkan akses lokasi. Jarak dihitung dengan rumus Haversine (meter).<br>
-        ** Tekan MULAI → ambil koordinat awal. Tekan STOP → hitung jarak ke koordinat akhir.
-    </footer>
 </div>
 
 <script>
-    // ======================== GLOBAL VARIABLES ========================
-    let startPoint = null;        // { lat, lng, accuracy, timestamp }
-    let endPoint = null;          // { lat, lng, accuracy, timestamp }
-    let watchId = null;           // ID dari watchPosition (untuk update akurasi & lokasi realtime opsional)
-    let currentLocation = null;   // lokasi realtime untuk update status (bukan titik awal/akhir)
-
-    // Elemen DOM
-    const jarakDisplayElem = document.getElementById('jarakDisplay');
-    const jarakKmElem = document.getElementById('jarakKm');
-    const titikAwalInfoElem = document.getElementById('titikAwalInfo');
-    const titikAkhirInfoElem = document.getElementById('titikAkhirInfo');
-    const akurasiInfoElem = document.getElementById('akurasiInfo');
-    const statusMessageElem = document.getElementById('statusMessage');
+    // ========== STEP COUNTER (Pedometer) ==========
+    let stepCount = 0;
+    let stepCalibrated = 0.75; // meter per step (default 75cm)
+    let isStepActive = false;   // apakah mode step sedang merekam
+    let lastAccelMagnitude = 0;
+    let lastTimestamp = 0;
+    let stepCoolDown = 0;       // cooldown untuk hindari double count
+    
+    // ========== GPS Variables ==========
+    let gpsStartPoint = null;
+    let gpsEndPoint = null;
+    let watchId = null;
+    
+    // ========== UI Elements ==========
+    const jarakDisplay = document.getElementById('jarakDisplay');
+    const stepCountSpan = document.getElementById('stepCount');
+    const stepDistanceSpan = document.getElementById('stepDistance');
+    const stepLengthInput = document.getElementById('stepLengthCm');
+    const modeStepBtn = document.getElementById('modeStep');
+    const modeGPSBtn = document.getElementById('modeGPS');
+    const stepPanelDiv = document.getElementById('stepPanel');
+    const gpsPanelDiv = document.getElementById('gpsPanel');
+    const modeStatusSpan = document.getElementById('modeStatus');
+    const statusMsgDiv = document.getElementById('statusMsg');
+    const gpsAccuracySpan = document.getElementById('gpsAccuracy');
+    const gpsStartInfoSpan = document.getElementById('gpsStartInfo');
+    const gpsEndInfoSpan = document.getElementById('gpsEndInfo');
     
     const btnMulai = document.getElementById('btnMulai');
     const btnStop = document.getElementById('btnStop');
     const btnReset = document.getElementById('btnReset');
-
-    // Helper: haversine formula (jarak dalam meter antara 2 koordinat)
-    function haversineDistance(lat1, lon1, lat2, lon2) {
-        const R = 6371000; // radius bumi dalam meter
-        const phi1 = lat1 * Math.PI / 180;
-        const phi2 = lat2 * Math.PI / 180;
-        const deltaPhi = (lat2 - lat1) * Math.PI / 180;
-        const deltaLambda = (lon2 - lon1) * Math.PI / 180;
-
-        const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
-                  Math.cos(phi1) * Math.cos(phi2) *
-                  Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        return R * c;
-    }
-
-    // Fungsi menghitung dan memperbarui tampilan jarak berdasarkan startPoint & endPoint
-    function updateDistanceDisplay() {
-        if (startPoint && endPoint) {
-            const distanceMeters = haversineDistance(startPoint.lat, startPoint.lng, endPoint.lat, endPoint.lng);
-            jarakDisplayElem.innerText = distanceMeters.toFixed(2);
-            jarakKmElem.innerText = (distanceMeters / 1000).toFixed(3);
-            return distanceMeters;
-        } else if (startPoint && !endPoint) {
-            // hanya titik awal tersedia, belum stop
-            jarakDisplayElem.innerText = "0.00";
-            jarakKmElem.innerText = "0.00";
-            return 0;
-        } else {
-            jarakDisplayElem.innerText = "0.00";
-            jarakKmElem.innerText = "0.00";
-            return 0;
-        }
-    }
-
-    // Update info koordinat & akurasi di UI
-    function updateInfoPanels() {
-        // Tampilkan titik awal
-        if (startPoint) {
-            titikAwalInfoElem.innerHTML = `${startPoint.lat.toFixed(6)}°, ${startPoint.lng.toFixed(6)}°<br><span style="font-size:0.7rem;">±${startPoint.accuracy ? startPoint.accuracy.toFixed(1) : '?'}m</span>`;
-        } else {
-            titikAwalInfoElem.innerHTML = '—';
-        }
-
-        // Tampilkan titik akhir
-        if (endPoint) {
-            titikAkhirInfoElem.innerHTML = `${endPoint.lat.toFixed(6)}°, ${endPoint.lng.toFixed(6)}°<br><span style="font-size:0.7rem;">±${endPoint.accuracy ? endPoint.accuracy.toFixed(1) : '?'}m</span>`;
-        } else {
-            titikAkhirInfoElem.innerHTML = '—';
-        }
-
-        // Tampilkan akurasi GPS terkini (jika ada currentLocation)
-        if (currentLocation && currentLocation.accuracy) {
-            akurasiInfoElem.innerHTML = `${currentLocation.accuracy.toFixed(1)} m <span style="font-size:0.65rem;">(real-time)</span>`;
-        } else if (startPoint?.accuracy) {
-            akurasiInfoElem.innerHTML = `${startPoint.accuracy.toFixed(1)} m (awal)`;
-        } else {
-            akurasiInfoElem.innerHTML = '—';
-        }
-    }
-
-    // Fungsi untuk menghentikan watch GPS (membersihkan watchId)
-    function stopWatching() {
-        if (watchId !== null) {
-            navigator.geolocation.clearWatch(watchId);
-            watchId = null;
-        }
-    }
-
-    // Memulai watch lokasi untuk update status akurasi & realtime feedback (tidak mengubah titik)
-    function startRealtimeWatch() {
-        if (watchId !== null) stopWatching();
-        if (!navigator.geolocation) {
-            statusMessageElem.innerHTML = "⚠️ Browser tidak mendukung Geolocation.";
+    
+    // ========== Current Mode (true=step, false=gps) ==========
+    let currentMode = "step"; // "step" atau "gps"
+    let isTracking = false;    // apakah sedang merekam (mulai ditekan)
+    
+    // ========== STEP COUNTER LOGIC with Accelerometer ==========
+    function initStepCounter() {
+        if (!window.DeviceMotionEvent) {
+            statusMsgDiv.innerHTML = "⚠️ DeviceMotion tidak didukung, gunakan mode GPS.";
             return;
         }
-        watchId = navigator.geolocation.watchPosition(
-            (position) => {
-                const { latitude, longitude, accuracy } = position.coords;
-                currentLocation = { lat: latitude, lng: longitude, accuracy: accuracy };
-                updateInfoPanels();
-                // Update status juga jika belum ada startPoint, beri info lokasi sementara
-                if (!startPoint) {
-                    statusMessageElem.innerHTML = `📍 GPS aktif: lat ${latitude.toFixed(5)}, lng ${longitude.toFixed(5)} (akurasi ±${accuracy.toFixed(1)}m). Tekan MULAI untuk rekam titik awal.`;
-                } else if (startPoint && !endPoint) {
-                    statusMessageElem.innerHTML = `✅ Titik awal sudah terekam. Lalu lintas? Tekan STOP untuk menghitung jarak ke titik akhir.`;
-                } else if (startPoint && endPoint) {
-                    statusMessageElem.innerHTML = `📏 Perjalanan selesai. Jarak: ${haversineDistance(startPoint.lat, startPoint.lng, endPoint.lat, endPoint.lng).toFixed(2)} meter. Tekan RESET untuk memulai baru.`;
-                }
-            },
-            (error) => {
-                console.warn("watch error", error);
-                let errMsg = "";
-                switch(error.code) {
-                    case error.PERMISSION_DENIED: errMsg = "Izin lokasi ditolak. Aktifkan di pengaturan HP."; break;
-                    case error.POSITION_UNAVAILABLE: errMsg = "Lokasi tidak tersedia. Nyalakan GPS HP."; break;
-                    case error.TIMEOUT: errMsg = "Timeout mengambil lokasi. Coba lagi."; break;
-                    default: errMsg = "Error GPS: " + error.message;
-                }
-                statusMessageElem.innerHTML = `⚠️ ${errMsg}`;
-                updateInfoPanels();
-            },
-            { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
-        );
+        
+        // Minta izin untuk iOS 13+ (perlu user gesture)
+        if (typeof DeviceMotionEvent.requestPermission === 'function') {
+            // iOS: butuh tombol khusus, tapi kita minta saat user klik MULAI nanti
+            statusMsgDiv.innerHTML += "<br>📱 iOS: Arahkan HP, gerakkan untuk deteksi langkah.";
+        }
     }
-
-    // Fungsi untuk mendapatkan lokasi satu kali (Promise) dengan high accuracy
-    function getCurrentPositionOnce(timeout = 10000) {
-        return new Promise((resolve, reject) => {
-            if (!navigator.geolocation) {
-                reject(new Error("Geolocation tidak didukung"));
-                return;
+    
+    function startStepDetection() {
+        if (!window.DeviceMotionEvent) return;
+        
+        // Untuk iOS: minta izin dulu
+        if (typeof DeviceMotionEvent.requestPermission === 'function') {
+            DeviceMotionEvent.requestPermission()
+                .then(permissionState => {
+                    if (permissionState === 'granted') {
+                        window.addEventListener('devicemotion', handleMotion);
+                        statusMsgDiv.innerHTML = "✅ Sensor gerak aktif. Mulai jalan!";
+                    } else {
+                        statusMsgDiv.innerHTML = "❌ Izin sensor ditolak. Pakai mode GPS.";
+                    }
+                })
+                .catch(err => {
+                    statusMsgDiv.innerHTML = "Gagal akses sensor: " + err.message;
+                });
+        } else {
+            // Android & lainnya
+            window.addEventListener('devicemotion', handleMotion);
+            statusMsgDiv.innerHTML = "✅ Mode langkah aktif. Goyangkan HP untuk tes deteksi.";
+        }
+    }
+    
+    function stopStepDetection() {
+        window.removeEventListener('devicemotion', handleMotion);
+    }
+    
+    function handleMotion(event) {
+        if (!isTracking || currentMode !== "step") return;
+        
+        const acc = event.accelerationIncludingGravity;
+        if (!acc) return;
+        
+        const magnitude = Math.sqrt((acc.x || 0)**2 + (acc.y || 0)**2 + (acc.z || 0)**2);
+        const now = Date.now();
+        
+        // Peak detection sederhana
+        if (magnitude > 12 && (now - lastTimestamp) > 300 && (now - stepCoolDown) > 250) {
+            // Deteksi langkah
+            if (lastAccelMagnitude > 0 && magnitude > 10) {
+                stepCount++;
+                stepCountSpan.innerText = stepCount;
+                const jarakStep = stepCount * stepCalibrated;
+                stepDistanceSpan.innerText = jarakStep.toFixed(2);
+                jarakDisplay.innerText = jarakStep.toFixed(2);
+                lastTimestamp = now;
+                stepCoolDown = now;
             }
+        }
+        lastAccelMagnitude = magnitude;
+    }
+    
+    function updateStepCalibration() {
+        let cm = parseFloat(stepLengthInput.value);
+        if (isNaN(cm)) cm = 75;
+        stepCalibrated = cm / 100;
+        if (isTracking && currentMode === "step") {
+            const jarakStep = stepCount * stepCalibrated;
+            jarakDisplay.innerText = jarakStep.toFixed(2);
+            stepDistanceSpan.innerText = jarakStep.toFixed(2);
+        }
+    }
+    
+    // ========== GPS FUNCTIONS ==========
+    function getCurrentPositionOnce() {
+        return new Promise((resolve, reject) => {
+            if (!navigator.geolocation) reject(new Error("No GPS"));
             navigator.geolocation.getCurrentPosition(resolve, reject, {
                 enableHighAccuracy: true,
-                timeout: timeout,
+                timeout: 12000,
                 maximumAge: 0
             });
         });
     }
-
-    // Aksi tombol MULAI: Rekam titik awal
+    
+    function startGPSWatch() {
+        if (watchId) navigator.geolocation.clearWatch(watchId);
+        watchId = navigator.geolocation.watchPosition(
+            (pos) => {
+                if (!isTracking || currentMode !== "gps") return;
+                const acc = pos.coords.accuracy;
+                gpsAccuracySpan.innerText = acc ? acc.toFixed(1) : "?";
+            },
+            (err) => { console.warn(err); },
+            { enableHighAccuracy: true, maximumAge: 5000 }
+        );
+    }
+    
+    function stopGPSWatch() {
+        if (watchId) {
+            navigator.geolocation.clearWatch(watchId);
+            watchId = null;
+        }
+    }
+    
+    async function recordGPSStart() {
+        try {
+            const pos = await getCurrentPositionOnce();
+            gpsStartPoint = {
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude,
+                accuracy: pos.coords.accuracy
+            };
+            gpsStartInfoSpan.innerHTML = `${gpsStartPoint.lat.toFixed(5)}°, ${gpsStartPoint.lng.toFixed(5)}°`;
+            statusMsgDiv.innerHTML = `📍 GPS awal terekam (akurasi ±${gpsStartPoint.accuracy.toFixed(1)}m). Sekarang STOP untuk hitung jarak.`;
+            startGPSWatch();
+            return true;
+        } catch (e) {
+            statusMsgDiv.innerHTML = "Gagal ambil GPS awal: pastikan izin lokasi & GPS nyala.";
+            return false;
+        }
+    }
+    
+    async function recordGPSStop() {
+        if (!gpsStartPoint) {
+            statusMsgDiv.innerHTML = "⚠️ Belum ada titik awal! Tekan MULAI dulu.";
+            return false;
+        }
+        try {
+            const pos = await getCurrentPositionOnce();
+            gpsEndPoint = {
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude,
+                accuracy: pos.coords.accuracy
+            };
+            gpsEndInfoSpan.innerHTML = `${gpsEndPoint.lat.toFixed(5)}°, ${gpsEndPoint.lng.toFixed(5)}°`;
+            const distance = haversine(gpsStartPoint.lat, gpsStartPoint.lng, gpsEndPoint.lat, gpsEndPoint.lng);
+            jarakDisplay.innerText = distance.toFixed(2);
+            statusMsgDiv.innerHTML = `📏 Jarak GPS: ${distance.toFixed(2)} meter (akurasi ±${gpsEndPoint.accuracy.toFixed(1)}m). Ingat: GPS dalam ruangan bisa meleset 10-20m!`;
+            return distance;
+        } catch (e) {
+            statusMsgDiv.innerHTML = "Gagal ambil GPS akhir: " + e.message;
+            return false;
+        }
+    }
+    
+    function haversine(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const φ1 = lat1 * Math.PI/180;
+        const φ2 = lat2 * Math.PI/180;
+        const Δφ = (lat2-lat1) * Math.PI/180;
+        const Δλ = (lon2-lon1) * Math.PI/180;
+        const a = Math.sin(Δφ/2)**2 + Math.cos(φ1)*Math.cos(φ2)*Math.sin(Δλ/2)**2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+    
+    // ========== MAIN ACTIONS ==========
     async function actionMulai() {
-        // Reset endpoint jika ada (opsional, tapi user ekspektasi mulai baru? tidak hapus endpoint agar transparan? tapi lebih baik reset end point saat mulai baru)
-        // Aturan pakai: menekan MULAI akan merekam titik awal, dan menghapus titik akhir (karena mulai perjalanan baru)
-        // tapi jika user ingin menghitung dari titik awal yg sama tanpa reset? Kami desain: MULAI akan menetapkan titik awal baru dan membersihkan titik akhir.
-        if (startPoint !== null) {
-            // Jika sudah ada titik awal, kita konfirmasi? atau langsung timpa? lebih baik timpa agar pengalaman fleksibel.
-            // Tampilkan notifikasi ringan
-            statusMessageElem.innerHTML = "🔄 Mengganti titik awal dengan lokasi terbaru...";
+        if (isTracking) {
+            statusMsgDiv.innerHTML = "⚠️ Sedang tracking, reset dulu atau STOP.";
+            return;
         }
         
-        // Nonaktifkan tombol sementara untuk menghindari spam
+        isTracking = true;
+        
+        if (currentMode === "step") {
+            stepCount = 0;
+            stepCountSpan.innerText = "0";
+            stepDistanceSpan.innerText = "0";
+            jarakDisplay.innerText = "0.00";
+            updateStepCalibration();
+            startStepDetection();
+            statusMsgDiv.innerHTML = "🚶 Mode langkah AKTIF. Mulai berjalan, HP digenggam / di saku. Tekan STOP setelah sampai.";
+        } 
+        else { // GPS mode
+            gpsStartPoint = null;
+            gpsEndPoint = null;
+            gpsStartInfoSpan.innerHTML = "—";
+            gpsEndInfoSpan.innerHTML = "—";
+            jarakDisplay.innerText = "0.00";
+            const success = await recordGPSStart();
+            if (!success) {
+                isTracking = false;
+            }
+        }
+        
         btnMulai.disabled = true;
         btnStop.disabled = false;
-        
-        try {
-            const position = await getCurrentPositionOnce(12000);
-            const { latitude, longitude, accuracy } = position.coords;
-            startPoint = {
-                lat: latitude,
-                lng: longitude,
-                accuracy: accuracy,
-                timestamp: Date.now()
-            };
-            // Hapus titik akhir jika ada (karena mulai baru)
-            endPoint = null;
-            // Update tampilan jarak (reset ke 0)
-            updateDistanceDisplay();
-            updateInfoPanels();
-            
-            // Tampilkan pesan sukses
-            statusMessageElem.innerHTML = `✅ TITIK AWAL TERSIMPAN! (${latitude.toFixed(6)}°, ${longitude.toFixed(6)}°) akurasi ±${accuracy.toFixed(1)}m. Sekarang tekan STOP untuk merekam titik akhir.`;
-            
-            // Update button state jika perlu
-            if (startPoint) btnStop.disabled = false;
-        } catch (error) {
-            console.error("Mulai error:", error);
-            let pesanError = "Gagal mengambil lokasi awal. ";
-            if (error.code === 1) pesanError += "Izin lokasi ditolak. Silakan izinkan akses lokasi.";
-            else if (error.code === 2) pesanError += "Lokasi tidak tersedia. Nyalakan GPS / mode akurasi tinggi HP.";
-            else if (error.code === 3) pesanError += "Timeout. Coba lagi di area dengan sinyal GPS lebih baik.";
-            else pesanError += error.message;
-            statusMessageElem.innerHTML = `⚠️ ${pesanError}`;
-            // Jangan reset startPoint jika gagal, biarkan lama
-        } finally {
-            btnMulai.disabled = false;
-            // pastikan stop tetap enabled jika startPoint tersedia setelah berhasil
-            if (startPoint) btnStop.disabled = false;
-            else btnStop.disabled = true;
-        }
     }
-
-    // Aksi tombol STOP: Rekam titik akhir dan hitung jarak
+    
     async function actionStop() {
-        if (!startPoint) {
-            statusMessageElem.innerHTML = "⚠️ Belum ada titik awal! Tekan MULAI dulu untuk merekam lokasi awal.";
+        if (!isTracking) {
+            statusMsgDiv.innerHTML = "Belum mulai. Tekan MULAI dulu.";
             return;
         }
         
-        if (endPoint !== null) {
-            // Jika sudah ada titik akhir, konfirmasi ingin ganti?
-            statusMessageElem.innerHTML = "⚠️ Titik akhir sudah ada. Reset dulu atau tekan MULAI untuk perjalanan baru.";
-            return;
-        }
-        
-        btnStop.disabled = true;
-        btnMulai.disabled = false; // jangan kunci mulai
-        
-        try {
-            const position = await getCurrentPositionOnce(12000);
-            const { latitude, longitude, accuracy } = position.coords;
-            endPoint = {
-                lat: latitude,
-                lng: longitude,
-                accuracy: accuracy,
-                timestamp: Date.now()
-            };
-            
-            // Hitung jarak
-            const distance = haversineDistance(startPoint.lat, startPoint.lng, endPoint.lat, endPoint.lng);
-            updateDistanceDisplay();
-            updateInfoPanels();
-            
-            statusMessageElem.innerHTML = `🎉 STOP! Jarak dari titik awal ke titik akhir: ${distance.toFixed(2)} meter (${(distance/1000).toFixed(3)} km). Akurasi akhir ±${accuracy.toFixed(1)}m. Tekan RESET untuk mulai baru.`;
-            
-            // Matikan sementara stop disable (tapi sudah ada endpoint, stop tidak boleh lagi kecuali reset)
-            btnStop.disabled = true;  // setelah stop, tombol stop nonaktif sampai reset
-        } catch (error) {
-            console.error("Stop error:", error);
-            let pesanError = "";
-            if (error.code === 1) pesanError = "Izin lokasi ditolak untuk titik akhir.";
-            else if (error.code === 2) pesanError = "Lokasi tidak tersedia. Nyalakan GPS HP.";
-            else if (error.code === 3) pesanError = "Timeout GPS. Coba ulangi dengan sinyal lebih kuat.";
-            else pesanError = error.message;
-            statusMessageElem.innerHTML = `❌ Gagal merekam titik akhir: ${pesanError}`;
-            // Jangan set endPoint jika gagal
-        } finally {
-            // Kalau endPoint berhasil di set, stop dinonaktifkan permanen hingga reset
-            if (!endPoint) {
-                btnStop.disabled = false; // biarkan bisa coba lagi kalau gagal
-            } else {
-                btnStop.disabled = true; // stop tidak bisa ditekan lagi sebelum reset
-            }
-            btnMulai.disabled = false;
-        }
-    }
-    
-    // RESET semua data: hapus titik awal, titik akhir, reset display
-    function actionReset() {
-        startPoint = null;
-        endPoint = null;
-        currentLocation = null;  // optional, realtime akan update lagi nanti
-        updateDistanceDisplay();
-        updateInfoPanels();
-        
-        // Reset status tombol
-        btnMulai.disabled = false;
-        btnStop.disabled = false;   // setelah reset, stop bisa ditekan setelah ada titik awal, default nonaktif logic di UI nanti diperbarui.
-        // tapi pastikan stop dynamic: jika startPoint null, stop disabled secara logika tampilan
-        if (!startPoint) btnStop.disabled = true;
-        
-        statusMessageElem.innerHTML = "🔄 Semua data direset. Tekan MULAI untuk memulai perjalanan baru dan izinkan akses lokasi.";
-        
-        // Refresh data realtime watch agar menampilkan akurasi terbaru
-        if (watchId === null) {
-            startRealtimeWatch();
-        } else {
-            // paksa update Info panel setelah reset
-            updateInfoPanels();
-        }
-    }
-    
-    // Fungsi sinkronisasi state tombol berdasarkan kondisi
-    function syncButtonState() {
-        // Jika startPoint null => stop harus disabled
-        if (!startPoint) {
-            btnStop.disabled = true;
-        } else {
-            // Jika startPoint ada tapi endPoint ada => stop disabled (perjalanan selesai)
-            if (endPoint) {
+        if (currentMode === "step") {
+            stopStepDetection();
+            const finalJarak = stepCount * stepCalibrated;
+            jarakDisplay.innerText = finalJarak.toFixed(2);
+            statusMsgDiv.innerHTML = `✅ Perjalanan selesai! Jarak: ${finalJarak.toFixed(2)} meter (${stepCount} langkah × ${stepCalibrated.toFixed(2)}m). Reset untuk mulai baru.`;
+            isTracking = false;
+        } 
+        else { // GPS mode
+            if (!gpsStartPoint) {
+                statusMsgDiv.innerHTML = "Titik awal GPS tidak ada. Ulangi MULAI.";
+                isTracking = false;
+                btnMulai.disabled = false;
                 btnStop.disabled = true;
-            } else {
-                btnStop.disabled = false;
+                return;
             }
+            await recordGPSStop();
+            stopGPSWatch();
+            isTracking = false;
         }
         
-        // Tombol mulai selalu enabled kecuali saat proses async, tapi tidak perlu permanent disable
         btnMulai.disabled = false;
-        
-        // Tampilkan pesan sesuai state setelah reset
-        if (!startPoint && !endPoint) {
-            if (statusMessageElem.innerHTML.includes("Siap") === false && statusMessageElem.innerHTML.includes("reset") === false) {
-                if(!statusMessageElem.innerHTML.includes("Tekan MULAI"))
-                    statusMessageElem.innerHTML = "📱 GPS siap. Tekan MULAI untuk merekam titik awal perjalanan.";
-            }
-        } else if (startPoint && !endPoint) {
-            // tidak perlu ubah jika sudah ada notif
-        } else if (startPoint && endPoint) {
-            // sudah final
-        }
+        btnStop.disabled = true;
     }
     
-    // Inisialisasi: cek dukungan GPS, mulai watch realtime, dan set event listener
-    function init() {
-        if (!navigator.geolocation) {
-            statusMessageElem.innerHTML = "❌ Browser Anda tidak mendukung Geolocation. Tidak bisa menggunakan fitur ini.";
-            btnMulai.disabled = true;
-            btnStop.disabled = true;
-            btnReset.disabled = false;
+    function actionReset() {
+        // Stop semua sensor & reset data
+        isTracking = false;
+        stopStepDetection();
+        stopGPSWatch();
+        
+        stepCount = 0;
+        stepCountSpan.innerText = "0";
+        stepDistanceSpan.innerText = "0";
+        jarakDisplay.innerText = "0.00";
+        
+        gpsStartPoint = null;
+        gpsEndPoint = null;
+        gpsStartInfoSpan.innerHTML = "—";
+        gpsEndInfoSpan.innerHTML = "—";
+        gpsAccuracySpan.innerHTML = "—";
+        
+        btnMulai.disabled = false;
+        btnStop.disabled = true;
+        
+        statusMsgDiv.innerHTML = currentMode === "step" ? 
+            "Reset selesai. Tekan MULAI dan mulailah berjalan!" : 
+            "Reset GPS selesai. Tekan MULAI (pastikan GPS aktif & di luar ruangan).";
+    }
+    
+    // ========== SWITCH MODE ==========
+    function setMode(mode) {
+        if (isTracking) {
+            statusMsgDiv.innerHTML = "⚠️ Sedang tracking, reset dulu sebelum ganti mode.";
             return;
         }
-        
-        // Mulai watch untuk update akurasi & status (tidak override titik)
-        startRealtimeWatch();
-        
-        // Pasang event listener
-        btnMulai.addEventListener('click', actionMulai);
-        btnStop.addEventListener('click', actionStop);
-        btnReset.addEventListener('click', actionReset);
-        
-        // Sinkron state awal
-        syncButtonState();
-        
-        // Tampilkan pesan awal
-        statusMessageElem.innerHTML = "🌍 Siap menghitung jarak. Aktifkan GPS & izinkan lokasi. Tekan MULAI → titik awal, lalu STOP → titik akhir.";
-        
-        // Jika setelah beberapa detik cek apakah ada izin? jika user sudah pernah izin maka watch akan dapat lokasi.
-        // Tidak perlu intervensi lain.
+        currentMode = mode;
+        if (mode === "step") {
+            modeStepBtn.classList.add("mode-active");
+            modeGPSBtn.classList.remove("mode-active");
+            stepPanelDiv.style.display = "block";
+            gpsPanelDiv.style.display = "none";
+            modeStatusSpan.innerHTML = "🔵 Mode: Hitung Langkah (Sensor Gerak)";
+            statusMsgDiv.innerHTML = "Mode langkah aktif. Cocok untuk dalam ruangan! Atur panjang langkahmu.";
+            actionReset(); // reset data saat ganti mode
+        } else {
+            modeGPSBtn.classList.add("mode-active");
+            modeStepBtn.classList.remove("mode-active");
+            stepPanelDiv.style.display = "none";
+            gpsPanelDiv.style.display = "block";
+            modeStatusSpan.innerHTML = "🛰️ Mode: GPS (Luar Ruangan)";
+            statusMsgDiv.innerHTML = "Mode GPS: Pastikan di luar ruangan & GPS aktif. Akurasi lebih baik di area terbuka.";
+            actionReset();
+        }
     }
     
-    // Mulai aplikasi
-    init();
+    // Event listeners
+    stepLengthInput.addEventListener('input', updateStepCalibration);
+    modeStepBtn.addEventListener('click', () => setMode("step"));
+    modeGPSBtn.addEventListener('click', () => setMode("gps"));
+    btnMulai.addEventListener('click', actionMulai);
+    btnStop.addEventListener('click', actionStop);
+    btnReset.addEventListener('click', actionReset);
+    
+    initStepCounter();
+    setMode("step"); // default mode langkah
 </script>
 </body>
 </html>
